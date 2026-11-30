@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { showcaseState } from "@/lib/showcaseState";
@@ -77,8 +77,27 @@ function paintWipe(el: HTMLElement, t: number, width: number) {
   setMask(el, "mask-size", sizes.join(","));
 }
 
+/* ---- Indicateur de défilement horizontal (mobile uniquement) ---- */
+function HScrollHint() {
+  return (
+    <div className="sc-hscroll-hint" aria-hidden="true">
+      <span className="sc-hscroll-hint__pill">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M11 4L6 9l5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+        <span className="sc-hscroll-hint__label">Glissez</span>
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M7 4l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 export function ShowcaseLayer() {
   const layer = useRef<HTMLDivElement>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(false);
 
   useEffect(() => {
     const el = layer.current;
@@ -129,12 +148,16 @@ export function ShowcaseLayer() {
 
     let ctx: gsap.Context | undefined;
     let wipeTween: gsap.core.Tween | undefined;
+    let stepTween: gsap.core.Tween | undefined;
     let units = 12; // remplacé par la durée réelle de la timeline
+    let paintMobileDots = () => {};
 
     const build = () => {
+      const stacked = isStackedViewport(el.clientWidth, el.clientHeight);
       showcaseState.step = 0;
       showcaseState.active = false;
       wipeTween?.kill();
+      stepTween?.kill();
       wipe.p = 0;
       repaintWipe();
       let footerShown = false;
@@ -156,6 +179,7 @@ export function ShowcaseLayer() {
               const footerAt = tl.labels.footer ?? tl.duration();
               const active = t >= start - 0.05 && (!footerShown || t < footerAt);
               showcaseState.active = active;
+              setShowHint(stacked && active && t >= start + 4.2 && !footerShown);
               if (active) showcaseState.invalidate?.();
 
               if (footer) {
@@ -166,6 +190,7 @@ export function ShowcaseLayer() {
                   if (shouldShow) {
                     footer.style.visibility = "visible";
                     footer.style.pointerEvents = "auto";
+                    setShowHint(false);
                     wipeTween = gsap.to(wipe, {
                       p: 1,
                       duration: 1.25,
@@ -181,6 +206,7 @@ export function ShowcaseLayer() {
                     el.style.visibility = "visible";
                     footer.style.pointerEvents = "none";
                     showcaseState.active = true;
+                    setShowHint(stacked && t >= start + 4.2);
                     showcaseState.invalidate?.();
                     wipeTween = gsap.to(wipe, {
                       p: 0,
@@ -231,30 +257,43 @@ export function ShowcaseLayer() {
         tl.fromTo(".sc-header", { opacity: 0 }, { opacity: 1, duration: 0.8 }, at(4.4));
         tl.fromTo(".sc-progress", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, at(4.4));
 
-        // Une transition par histoire : pause, brisure / changement, pause…
-        tl.to({}, { duration: 1 });
-        for (let k = 1; k <= MAX_STEP; k++) {
-          tl.to(showcaseState, { step: k, duration: 2, ease: "power2.inOut" });
-          tl.to({}, { duration: k === MAX_STEP ? 1.5 : 1 });
+        // Sur mobile (stacked), le défilement des histoires est horizontal (swipe) :
+        // le scroll vertical passe directement au footer après l'arrivée de la section.
+        if (stacked) {
+          tl.to({}, { duration: 1 }, at(5.2));
+        } else {
+          // Une transition par histoire : pause, brisure / changement, pause…
+          tl.to({}, { duration: 1 });
+          for (let k = 1; k <= MAX_STEP; k++) {
+            tl.to(showcaseState, { step: k, duration: 2, ease: "power2.inOut" });
+            tl.to({}, { duration: k === MAX_STEP ? 1.5 : 1 });
+          }
         }
 
         // Barre de 5 boutons : se remplissent un à un sur toute la section
-        // (du début de la scène jusqu'à la dernière histoire), au rythme du scroll.
+        // (desktop : au rythme du scroll ; mobile : selon l'histoire active).
         const dots = Array.from(el.querySelectorAll<HTMLElement>(".sc-progress-dot"));
         const bar = { p: 0 };
-        const paintDots = () => {
+        const paintDots = (progress = bar.p) => {
           dots.forEach((d, k) => {
-            const level = Math.min(Math.max(bar.p * dots.length - k, 0), 1);
+            const level = Math.min(Math.max(progress * dots.length - k, 0), 1);
             d.style.setProperty("--l", level.toFixed(3));
           });
         };
-        paintDots();
-        tl.fromTo(
-          bar,
-          { p: 0 },
-          { p: 1, duration: tl.duration() - tl.labels.showcase, ease: "none", onUpdate: paintDots },
-          "showcase"
-        );
+        paintMobileDots = () => {
+          paintDots((showcaseState.step + 1) / dots.length);
+        };
+        if (stacked) {
+          paintMobileDots();
+        } else {
+          paintDots();
+          tl.fromTo(
+            bar,
+            { p: 0 },
+            { p: 1, duration: tl.duration() - tl.labels.showcase, ease: "none", onUpdate: () => paintDots() },
+            "showcase"
+          );
+        }
 
         // Le footer remplace la section des images, colonne par colonne,
         // de manière autonome et douce dès qu'un scroll atteint ce seuil.
@@ -290,12 +329,94 @@ export function ShowcaseLayer() {
     };
     window.addEventListener("intro:done", onDone);
 
+    // ---- Scroll / swipe horizontal sur mobile uniquement ----
+    // Pilote showcaseState.step directement, tandis que le scroll vertical
+    // continue de faire avancer vers le footer.
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwipingH = false;
+
+    const setStepClamped = (next: number) => {
+      showcaseState.step = Math.min(Math.max(next, 0), MAX_STEP);
+      paintMobileDots();
+      showcaseState.invalidate?.();
+    };
+
+    const snapStep = () => {
+      stepTween?.kill();
+      const target = Math.round(showcaseState.step);
+      stepTween = gsap.to(showcaseState, {
+        step: target,
+        duration: 0.32,
+        ease: "power2.out",
+        onUpdate: () => {
+          paintMobileDots();
+          showcaseState.invalidate?.();
+        },
+      });
+    };
+
+    const isMobileShowcase = () =>
+      showcaseState.active && isStackedViewport(el.clientWidth, el.clientHeight);
+
+    const onWheel = (e: WheelEvent) => {
+      if (!isMobileShowcase()) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absX > absY && absX > 4) {
+        e.preventDefault();
+        e.stopPropagation();
+        stepTween?.kill();
+        setStepClamped(showcaseState.step + e.deltaX / Math.max(el.clientWidth * 0.7, 220));
+        setHintDismissed(true);
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (!isMobileShowcase()) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      isSwipingH = false;
+      stepTween?.kill();
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!isMobileShowcase()) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (!isSwipingH && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+        isSwipingH = true;
+      }
+      if (isSwipingH) {
+        e.preventDefault();
+        e.stopPropagation();
+        const stepWidth = Math.max(el.clientWidth * 0.72, 200);
+        setStepClamped(showcaseState.step - dx / stepWidth);
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        setHintDismissed(true);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (!isSwipingH) return;
+      isSwipingH = false;
+      snapStep();
+    };
+
+    hero.addEventListener("wheel", onWheel, { passive: false });
+    hero.addEventListener("touchstart", onTouchStart, { passive: true });
+    hero.addEventListener("touchmove", onTouchMove, { passive: false });
+    hero.addEventListener("touchend", onTouchEnd, { passive: true });
+    hero.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
     return () => {
       window.removeEventListener("intro:done", onDone);
       window.removeEventListener("resize", place);
       ro.disconnect();
       showcaseState.active = false;
       wipeTween?.kill();
+      stepTween?.kill();
       ctx?.revert();
       el.style.removeProperty("visibility");
       if (footer) {
@@ -304,6 +425,11 @@ export function ShowcaseLayer() {
         footer.style.removeProperty("pointer-events");
       }
       if (slide) slide.style.removeProperty("top");
+      hero.removeEventListener("wheel", onWheel);
+      hero.removeEventListener("touchstart", onTouchStart);
+      hero.removeEventListener("touchmove", onTouchMove);
+      hero.removeEventListener("touchend", onTouchEnd);
+      hero.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
@@ -336,6 +462,9 @@ export function ShowcaseLayer() {
           <span key={i} className="sc-progress-dot" />
         ))}
       </div>
+
+      {/* Indicateur de défilement horizontal — mobile uniquement */}
+      {showHint && !hintDismissed && <HScrollHint />}
 
       {/* textes des verres : dessinés dans un canvas, doublés ici pour les lecteurs d'écran */}
       <div className="sr-only">

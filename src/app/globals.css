@@ -386,3 +386,57 @@ body {
   opacity: 0.6;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
 }
+
+/* =====================================
+   INDICATEUR SCROLL HORIZONTAL (Synopsis mobile)
+===================================== */
+
+.sc-hscroll-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(62px, calc(env(safe-area-inset-bottom, 0px) + 58px));
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: sc-hint-enter 0.5s ease-out both, sc-hint-sway 2.2s ease-in-out 0.6s infinite;
+  color: #f4f1ea;
+}
+
+.sc-hscroll-hint__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.3);
+}
+
+.sc-hscroll-hint__label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(244 241 234 / 0.9);
+}
+
+@keyframes sc-hint-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sc-hint-sway {
+  0%, 100% { transform: translateX(0); opacity: 0.95; }
+  50%       { transform: translateX(6px); opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-hscroll-hint {
+    animation: none;
+  }
+}
