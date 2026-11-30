@@ -77,19 +77,27 @@ function paintWipe(el: HTMLElement, t: number, width: number) {
   setMask(el, "mask-size", sizes.join(","));
 }
 
-/* ---- Indicateur de défilement horizontal (mobile uniquement) ---- */
+/* ---- Indicateur visuel de défilement horizontal (mobile uniquement, sans texte) ---- */
 function HScrollHint() {
   return (
     <div className="sc-hscroll-hint" aria-hidden="true">
-      <span className="sc-hscroll-hint__pill">
-        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M11 4L6 9l5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-        <span className="sc-hscroll-hint__label">Glissez</span>
-        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M7 4l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M8 6l6 6-6 6"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.45"
+        />
+        <path
+          d="M13 6l6 6-6 6"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </div>
   );
 }
@@ -151,6 +159,7 @@ export function ShowcaseLayer() {
     let stepTween: gsap.core.Tween | undefined;
     let units = 12; // remplacé par la durée réelle de la timeline
     let paintMobileDots = () => {};
+    let nudged = false;
 
     const build = () => {
       const stacked = isStackedViewport(el.clientWidth, el.clientHeight);
@@ -158,6 +167,7 @@ export function ShowcaseLayer() {
       showcaseState.active = false;
       wipeTween?.kill();
       stepTween?.kill();
+      nudged = false;
       wipe.p = 0;
       repaintWipe();
       let footerShown = false;
@@ -179,7 +189,20 @@ export function ShowcaseLayer() {
               const footerAt = tl.labels.footer ?? tl.duration();
               const active = t >= start - 0.05 && (!footerShown || t < footerAt);
               showcaseState.active = active;
-              setShowHint(stacked && active && t >= start + 4.2 && !footerShown);
+              const hintReady = stacked && active && t >= start + 4.4 && !footerShown;
+              setShowHint(hintReady);
+              if (hintReady && !nudged && showcaseState.step === 0) {
+                nudged = true;
+                stepTween?.kill();
+                stepTween = gsap.to(showcaseState, {
+                  step: 0.14,
+                  duration: 0.45,
+                  ease: "power2.out",
+                  yoyo: true,
+                  repeat: 1,
+                  onUpdate: () => showcaseState.invalidate?.(),
+                });
+              }
               if (active) showcaseState.invalidate?.();
 
               if (footer) {
@@ -334,7 +357,10 @@ export function ShowcaseLayer() {
     // continue de faire avancer vers le footer.
     let touchStartX = 0;
     let touchStartY = 0;
+    let totalDx = 0;
+    let swipeStartStep = 0;
     let isSwipingH = false;
+    let isSwipingV = false;
 
     const setStepClamped = (next: number) => {
       showcaseState.step = Math.min(Math.max(next, 0), MAX_STEP);
@@ -342,12 +368,15 @@ export function ShowcaseLayer() {
       showcaseState.invalidate?.();
     };
 
-    const snapStep = () => {
+    const snapStep = (targetStep?: number) => {
       stepTween?.kill();
-      const target = Math.round(showcaseState.step);
+      const target = Math.min(
+        Math.max(targetStep ?? Math.round(showcaseState.step), 0),
+        MAX_STEP
+      );
       stepTween = gsap.to(showcaseState, {
         step: target,
-        duration: 0.32,
+        duration: 0.28,
         ease: "power2.out",
         onUpdate: () => {
           paintMobileDots();
@@ -367,7 +396,7 @@ export function ShowcaseLayer() {
         e.preventDefault();
         e.stopPropagation();
         stepTween?.kill();
-        setStepClamped(showcaseState.step + e.deltaX / Math.max(el.clientWidth * 0.7, 220));
+        setStepClamped(showcaseState.step + e.deltaX / Math.max(el.clientWidth * 0.45, 140));
         setHintDismissed(true);
       }
     };
@@ -376,21 +405,31 @@ export function ShowcaseLayer() {
       if (!isMobileShowcase()) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      totalDx = 0;
+      swipeStartStep = Math.round(showcaseState.step);
       isSwipingH = false;
+      isSwipingV = false;
       stepTween?.kill();
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!isMobileShowcase()) return;
+      if (!isMobileShowcase() || isSwipingV) return;
       const dx = e.touches[0].clientX - touchStartX;
       const dy = e.touches[0].clientY - touchStartY;
-      if (!isSwipingH && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
-        isSwipingH = true;
+      if (!isSwipingH) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+          isSwipingV = true;
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 5) {
+          isSwipingH = true;
+        }
       }
       if (isSwipingH) {
         e.preventDefault();
         e.stopPropagation();
-        const stepWidth = Math.max(el.clientWidth * 0.72, 200);
+        totalDx += dx;
+        const stepWidth = Math.max(el.clientWidth * 0.42, 130);
         setStepClamped(showcaseState.step - dx / stepWidth);
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
@@ -401,7 +440,12 @@ export function ShowcaseLayer() {
     const onTouchEnd = () => {
       if (!isSwipingH) return;
       isSwipingH = false;
-      snapStep();
+      // Un petit glissement (> 24px) suffit pour passer à la carte suivante/précédente
+      let target = Math.round(showcaseState.step);
+      if (target === swipeStartStep && Math.abs(totalDx) > 24) {
+        target = swipeStartStep + (totalDx < 0 ? 1 : -1);
+      }
+      snapStep(target);
     };
 
     hero.addEventListener("wheel", onWheel, { passive: false });
