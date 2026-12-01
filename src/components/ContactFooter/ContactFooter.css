@@ -506,7 +506,7 @@
     min-height: 100dvh;
     height: auto;
     padding: 10px;
-    padding-bottom: 90px;
+    padding-bottom: 80px;
     gap: 10px;
   }
 
@@ -523,11 +523,11 @@
   .cf-right {
     /* Chaque carte garde sa hauteur naturelle ; l'espace restant est réparti
        entre les blocs pour éviter qu'une carte soit étirée inutilement. */
-    min-height: calc(100dvh - 20px);
+    min-height: calc(100dvh - 90px);
     height: auto;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    align-content: space-between;
+    grid-template-rows: auto minmax(180px, 1fr);
+    align-content: stretch;
     gap: 10px;
   }
 
@@ -540,7 +540,7 @@
   }
 
   .cf-map {
-    min-height: 220px;
+    min-height: 180px;
   }
 
   .cf-opening {

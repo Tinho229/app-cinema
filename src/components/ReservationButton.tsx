@@ -37,13 +37,13 @@ export default function ReservationButton() {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/30"
+          className="fixed inset-0 z-[80] bg-black/30"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       )}
       <div
-        className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md transform transition-transform duration-300 ${
+        className={`fixed inset-x-0 bottom-0 z-[90] mx-auto w-full max-w-md transform transition-transform duration-300 ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
@@ -160,7 +160,7 @@ export default function ReservationButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
+        className="fixed bottom-4 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
       >
         Réserver
       </button>
