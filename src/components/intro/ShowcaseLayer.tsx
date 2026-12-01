@@ -139,6 +139,13 @@ export function ShowcaseLayer() {
       wipe.p = 0;
       repaintWipe();
       let footerShown = false;
+      let lastShowcase = false;
+      const emitSection = (inShowcase: boolean, inFooter: boolean) => {
+        window.dispatchEvent(
+          new CustomEvent("section:change", { detail: { inShowcase, inFooter } })
+        );
+      };
+      emitSection(false, false);
 
       ctx = gsap.context(() => {
         const tl = gsap.timeline({
@@ -159,10 +166,15 @@ export function ShowcaseLayer() {
               showcaseState.active = active;
               if (active) showcaseState.invalidate?.();
 
+              const inShowcase = t >= start - 0.05 && t < footerAt;
+              let sectionChanged = inShowcase !== lastShowcase;
+              lastShowcase = inShowcase;
+
               if (footer) {
                 const shouldShow = t >= footerAt;
                 if (shouldShow !== footerShown) {
                   footerShown = shouldShow;
+                  sectionChanged = true;
                   wipeTween?.kill();
                   if (shouldShow) {
                     footer.style.visibility = "visible";
@@ -196,6 +208,7 @@ export function ShowcaseLayer() {
                   }
                 }
               }
+              if (sectionChanged) emitSection(inShowcase, footerShown);
             },
           },
         });
