@@ -121,43 +121,9 @@ export default function ContactFooter() {
 
           <div className="cf-contact__list">
             <div className="cf-contact__row">
-              <span className="cf-contact__label">{footerData.addressLabel}</span>
-              <div className="cf-contact__value">
-                {footerData.address.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </div>
-            </div>
-
-            <div className="cf-contact__row">
               <span className="cf-contact__label">{footerData.phoneLabel}</span>
               <a href={`tel:${footerData.phone}`}>{footerData.phone}</a>
             </div>
-
-            <div className="cf-contact__row">
-              <span className="cf-contact__label">{footerData.emailLabel}</span>
-              <a href={`mailto:${footerData.email}`}>{footerData.email}</a>
-            </div>
-
-            
-
-            <div className="cf-contact__row">
-              <span className="cf-contact__label">{footerData.followLabel}</span>
-              <div className="cf-contact__socials">
-                {footerData.socials.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {social.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            
           </div>
         </section>
 

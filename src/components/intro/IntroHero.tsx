@@ -70,6 +70,7 @@ function Line({ text, className = "" }: { text: string; className?: string }) {
 export function IntroHero() {
   const root = useRef<HTMLElement>(null);
   const titleEndRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
   const [run] = useState(0);
   const [webgl, setWebgl] = useState(false);
@@ -105,6 +106,7 @@ export function IntroHero() {
           window.dispatchEvent(new Event("intro:done"));
         },
       });
+      tlRef.current = tl;
 
       tl.to(introState, { scale: 1, duration: 1.15, ease: "back.out(1.5)" }, 0.2);
       tl.to(
@@ -191,7 +193,7 @@ export function IntroHero() {
        <div className="hero-media absolute inset-0 overflow-hidden">
         <img
           src="/images/hero.webp"
-          alt="Blond"
+          alt="Fèmi — affiche du film"
           className="hero-bg absolute inset-0 h-full w-full object-cover"
           decoding="async"
         />
@@ -321,7 +323,25 @@ export function IntroHero() {
         </div>
       )}
 
-      <div className="flash pointer-events-none absolute inset-0 z-50 bg-[#f4f1ea]" />
+      {/* Bouton « Passer » */}
+      {!done && (
+        <button
+          type="button"
+          onClick={() => {
+            if (done) return;
+            const tl = tlRef.current;
+            if (tl) {
+              tl.progress(1);
+            } else {
+              setDone(true);
+              window.dispatchEvent(new Event("intro:done"));
+            }
+          }}
+          className="absolute bottom-4 right-4 z-30 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm transition hover:bg-black/60 md:bottom-8 md:right-8"
+        >
+          Passer
+        </button>
+      )}
       <ShowcaseLayer />
 
       {/* Section « Transformation gallery » : monte du bas vers le haut au premier

@@ -28,7 +28,7 @@ export function FooterLayer() {
       <div className="footer-bg absolute inset-0 overflow-hidden" aria-hidden="true">
         <img
           src="/images/hero.webp"
-          alt=""
+          alt="Fèmi — affiche du film"
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"

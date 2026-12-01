@@ -28,12 +28,12 @@ export const footerData = {
 
   mainImage: "/images/footer/main.jpg",
 
-  contactTitle: "CONTACT / ADDRESSE",
+  contactTitle: "CONTACT",
   addressLabel: "ADDRESS",
   address: ["Hôtel Mavilla, Cotonou, Bénin"],
 
   phoneLabel: "TELEPHONE",
-  phone: "+229 01 97 19 83 00",
+  phone: "+229 01 47 24 40 56",
 
   emailLabel: "EMAIL",
   email: "hotelmavilla@yahoo.com",

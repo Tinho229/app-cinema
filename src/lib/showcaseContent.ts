@@ -72,7 +72,7 @@ export const PROJECTS: readonly Project[] = [
       eyebrow: "NOTE D’INTENTION",
       title: "Force de reconquête",
       body: "La réparation matérielle peut-elle effacer la violence\u00a0? FÈMI raconte le courage d’une mère qui refuse de se laisser détruire et la détermination d’une fille qui transforme ses blessures en reconquête.",
-      foot: "Synopsis — Prise 05",
+      foot: "Note d'intention — Prise 05",
     },
   },
 ];

@@ -13,7 +13,7 @@ export function TransformationGallery() {
       <div className="tg-bg" aria-hidden="true">
         <img
           src="/images/hero.webp"
-          alt=""
+          alt="Fèmi — affiche du film"
           loading="lazy"
           decoding="async"
           style={{ filter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
