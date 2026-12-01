@@ -70,6 +70,7 @@ export function IntroHero() {
   const titleEndRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [run] = useState(0);
   const [webgl, setWebgl] = useState(false);
   const tiles = useMemo(() => buildTiles(), []);
@@ -78,6 +79,16 @@ export function IntroHero() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setWebgl(true);
   }, []);
+
+  useEffect(() => {
+    if (!done) return;
+    const onScroll = () => {
+      if (window.scrollY > 4) setScrolled(true);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [done]);
 
   useEffect(() => {
     const scope = root.current;
@@ -311,9 +322,9 @@ export function IntroHero() {
         </div>
       </div>
 
-      {/* Invite à défiler, visible quand l'intro est terminée */}
-      {done && (
-        <div className="scroll-hint pointer-events-none absolute bottom-4 left-4 z-20 flex items-center justify-start md:inset-x-auto md:right-8 md:bottom-8 md:justify-end">
+      {/* Invite à défiler, visible quand l'intro est terminée jusqu'au premier scroll */}
+      {done && !scrolled && (
+        <div className="scroll-hint pointer-events-none absolute bottom-4 left-4 z-20 flex items-center justify-start md:bottom-8 md:left-8">
           <div className="flex items-center gap-3 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm">
             <span>Faites défiler</span>
             <span className="h-px w-8 animate-pulse bg-[#f4f1ea]/85 md:w-10" />

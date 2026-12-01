@@ -24,7 +24,16 @@ export default function ReservationButton() {
 
   useEffect(() => {
     if (!visible) return;
-    const timer = window.setTimeout(() => setCompact(true), 5000);
+    let timer = 0;
+    const toCompact = () => {
+      setCompact(true);
+      timer = window.setTimeout(toFull, 3000);
+    };
+    const toFull = () => {
+      setCompact(false);
+      timer = window.setTimeout(toCompact, 3000);
+    };
+    timer = window.setTimeout(toCompact, 5000);
     return () => window.clearTimeout(timer);
   }, [visible]);
   const [step, setStep] = useState(1);
@@ -88,11 +97,13 @@ export default function ReservationButton() {
         />
       )}
       <div
-        className={`fixed inset-x-0 bottom-0 z-[80] mx-auto w-full max-w-md transform transition-transform duration-300 ${
-          open ? "translate-y-0" : "translate-y-full"
+        className={`fixed inset-x-0 bottom-0 z-[80] mx-auto w-full max-w-md transform transition-all duration-300 md:inset-x-auto md:bottom-auto md:top-5 md:right-5 md:mx-0 ${
+          open
+            ? "translate-y-0 md:opacity-100"
+            : "translate-y-full md:-translate-y-3 md:opacity-0 md:pointer-events-none"
         }`}
       >
-        <div className="rounded-t-2xl bg-[#1a1a1a] p-5 text-[#f4f1ea] shadow-2xl">
+        <div className="max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-[#1a1a1a] p-5 text-[#f4f1ea] shadow-2xl md:max-h-[calc(100dvh-2.5rem)] md:rounded-2xl md:border md:border-white/10">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-lg font-semibold">Réservation — Étape {step}/2</h3>
             <button
@@ -108,131 +119,142 @@ export default function ReservationButton() {
             </button>
           </div>
 
-          {step === 1 && (
-            <div className="space-y-4">
-              {TYPES.map((t) => (
-                <div key={t} className="flex items-center justify-between gap-3">
-                  <span className="w-40 text-sm">{t} — {PRICES[t]} F</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={qtys[t]}
-                    onChange={(e) =>
-                      setQtys((prev) => ({
-                        ...prev,
-                        [t]: Math.max(0, Number(e.target.value) || 0),
-                      }))
-                    }
-                    className="w-16 rounded-lg bg-black/40 p-2"
-                  />
-                </div>
-              ))}
-
-              {hasTickets && (
-                <p className="text-right font-semibold">Total : {total} F</p>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                disabled={!hasTickets}
-                className="w-full rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
-              >
-                Suivant
-              </button>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                  Mode de paiement
-                </label>
-                <div className="flex gap-3">
-                  {["Mobile Money", "Espèces"].map((m) => (
-                    <label key={m} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={m}
-                        checked={payment === m}
-                        onChange={() => setPayment(m)}
-                      />
-                      {m}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                  Mode de retrait
-                </label>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="pickup"
-                      value="reception"
-                      checked={pickup === "reception"}
-                      onChange={() => setPickup("reception")}
-                    />
-                    À la réception de l'Hôtel Mavilla
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="pickup"
-                      value="delivery"
-                      checked={pickup === "delivery"}
-                      onChange={() => setPickup("delivery")}
-                    />
-                    Livraison
-                  </label>
-                </div>
-                {pickup === "delivery" && (
-                  <input
-                    type="text"
-                    placeholder="Adresse de livraison"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className="mt-2 w-full rounded-lg bg-black/40 p-2"
-                  />
-                )}
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                  Nom complet
-                </label>
+          <fieldset
+            disabled={step !== 1}
+            className={
+              step === 1
+                ? "block space-y-4"
+                : "hidden space-y-4 md:block md:opacity-50 md:pointer-events-none md:select-none"
+            }
+          >
+            {TYPES.map((t) => (
+              <div key={t} className="flex items-center justify-between gap-3">
+                <span className="w-40 text-sm">{t} — {PRICES[t]} F</span>
                 <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg bg-black/40 p-2"
+                  type="number"
+                  min={0}
+                  value={qtys[t]}
+                  onChange={(e) =>
+                    setQtys((prev) => ({
+                      ...prev,
+                      [t]: Math.max(0, Number(e.target.value) || 0),
+                    }))
+                  }
+                  className="w-16 rounded-lg bg-black/40 p-2"
                 />
               </div>
+            ))}
 
+            {hasTickets && (
+              <p className="text-right font-semibold">Total : {total} F</p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              disabled={!hasTickets}
+              className="w-full rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
+            >
+              Suivant
+            </button>
+          </fieldset>
+
+          <fieldset
+            disabled={step !== 2}
+            aria-disabled={step !== 2}
+            className={
+              step === 2
+                ? "block space-y-4 md:mt-5 md:border-t md:border-white/15 md:pt-4"
+                : "hidden space-y-4 md:block md:mt-5 md:border-t md:border-white/15 md:pt-4 md:opacity-45 md:pointer-events-none md:select-none"
+            }
+          >
+            <div>
+              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                Mode de paiement
+              </label>
               <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="w-1/2 rounded-lg border border-[#f4f1ea]/30 py-3"
-                >
-                  Retour
-                </button>
-                <button
-                  type="button"
-                  onClick={submit}
-                  disabled={!name.trim() || (pickup === "delivery" && !address.trim())}
-                  className="w-1/2 rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
-                >
-                  Envoyer sur WhatsApp
-                </button>
+                {["Mobile Money", "Espèces"].map((m) => (
+                  <label key={m} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={m}
+                      checked={payment === m}
+                      onChange={() => setPayment(m)}
+                    />
+                    {m}
+                  </label>
+                ))}
               </div>
             </div>
-          )}
+
+            <div>
+              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                Mode de retrait
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="pickup"
+                    value="reception"
+                    checked={pickup === "reception"}
+                    onChange={() => setPickup("reception")}
+                  />
+                  À la réception de l'Hôtel Mavilla
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="pickup"
+                    value="delivery"
+                    checked={pickup === "delivery"}
+                    onChange={() => setPickup("delivery")}
+                  />
+                  Livraison
+                </label>
+              </div>
+              {pickup === "delivery" && (
+                <input
+                  type="text"
+                  placeholder="Adresse de livraison"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="mt-2 w-full rounded-lg bg-black/40 p-2"
+                />
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                Nom complet
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-lg bg-black/40 p-2"
+              />
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="w-1/2 rounded-lg border border-[#f4f1ea]/30 py-3"
+              >
+                Retour
+              </button>
+              <button
+                type="button"
+                onClick={submit}
+                disabled={!name.trim() || (pickup === "delivery" && !address.trim())}
+                className="w-1/2 rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
+              >
+                Envoyer sur WhatsApp
+              </button>
+            </div>
+          </fieldset>
         </div>
       </div>
 
