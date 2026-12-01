@@ -160,7 +160,7 @@ export default function ReservationButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
+        className="fixed bottom-2 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
       >
         Réserver
       </button>
