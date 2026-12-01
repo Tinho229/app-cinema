@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { body, display } from "@/lib/fonts";
+import ReservationButton from "@/components/ReservationButton";
 
 import "./globals.css";
 import "./typography.css";
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body className={`${display.variable} ${body.variable} ${body.className}`}>
         {children}
+        <ReservationButton />
       </body>
     </html>
   );
