@@ -5,8 +5,8 @@ import "./globals.css";
 import "./typography.css";
 
 export const metadata: Metadata = {
-  title: "L'aventure de Femi",
-  description: "FÈMI raconte l’histoire de Sènan, une mère victime de violences conjugales, dépouillée de ses biens et chassée de son foyer par son mari Ola. Témoin des souffrances de sa mère, sa fille Fèmi, âgée de onze ans, décide de se battre pour rétablir la justice et récupérer ce qui lui a été injustement retiré. Une histoire poignante de courage, de résilience et de détermination face à l’injustice",
+  title: "FÈMI — Avant-première, 22 décembre 2026, Cotonou",
+  description: "Sènan, une femme profondément amoureuse d’Ola, voit sa vie basculer lorsque son mari devient violent et la dépouille de ses biens avant de la chasser, elle et ses enfants, de leur foyer. Confrontée à la précarité, elle lutte pour survivre. Témoin de la souffrance de sa mère, Fèmi, 11 ans, décide de retrouver son père pour réclamer justice et récupérer ce qui leur a été injustement pris. Une histoire de courage, de résilience et de reconquête.",
   icons: {
     icon: '/images/footer/main.jpg',
     apple: '/images/footer/main.jpg',

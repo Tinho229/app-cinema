@@ -1,4 +1,5 @@
-import ContactFooter from "@/components/ContactFooter/ContactFooter";
+import dynamic from "next/dynamic";
+const ContactFooter = dynamic(() => import("@/components/ContactFooter/ContactFooter").then((m) => m.default), { ssr: false });
 import { HERO_DIM } from "@/lib/showcaseState";
 
 /* Flou du fond du footer, en px. 0 = image nette (seule la luminosité baisse). */
@@ -28,6 +29,7 @@ export function FooterLayer() {
         <img
           src="/images/hero.webp"
           alt=""
+          loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{

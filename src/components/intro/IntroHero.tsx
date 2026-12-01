@@ -1,7 +1,10 @@
 "use client";
 import { FooterLayer } from "./FooterLayer";
 import { ShowcaseLayer } from "./ShowcaseLayer";
-import { TransformationGallery } from "@/components/transformation/TransformationGallery";
+const TransformationGallery = dynamic(
+  () => import("@/components/transformation/TransformationGallery").then((m) => ({ default: m.TransformationGallery })),
+  { ssr: false, loading: () => null }
+);
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { resetIntro, introState } from "@/lib/introState";
@@ -185,24 +188,18 @@ export function IntroHero() {
           floutée et assombrie) apparaît par-dessus en fondu : l'effet « luminosité
           baissée ». C'est un calque DOM sous le canvas WebGL : il n'a aucun effet
           sur les images. Réglages : HERO_DIM / HERO_BLUR dans lib/showcaseState.ts */}
-      <div className="hero-media absolute inset-0">
+       <div className="hero-media absolute inset-0 overflow-hidden">
         <img
           src="/images/hero.webp"
           alt="Blond"
           className="hero-bg absolute inset-0 h-full w-full object-cover"
+          decoding="async"
         />
         <div
-          className="hero-soft pointer-events-none absolute inset-0 overflow-hidden opacity-0"
+          className="hero-soft pointer-events-none absolute inset-0 opacity-0"
           aria-hidden="true"
+          style={{ backdropFilter: `blur(${HERO_BLUR}px)`, WebkitBackdropFilter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
         >
-          <img
-            src="/images/hero.webp"
-            alt=""
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-            // scale : cache le bord transparent que crée le flou
-            style={{ filter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
-          />
           <div className="absolute inset-0 bg-black" style={{ opacity: 1 - HERO_DIM }} />
         </div>
       </div>
