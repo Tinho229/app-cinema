@@ -102,6 +102,7 @@ export function IntroHero() {
         defaults: { ease: "power3.out" },
         onComplete: () => {
           setDone(true);
+          (window as any).__introDone = true;
           // Débloque le scroll (écouté par <SmoothScroll />)
           window.dispatchEvent(new Event("intro:done"));
         },

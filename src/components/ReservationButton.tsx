@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const PRICES: Record<string, number> = {
   Standard: 5000,
@@ -12,6 +12,14 @@ const TYPES = ["Standard", "VIP", "Prestige"];
 
 export default function ReservationButton() {
   const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const show = () => setVisible(true);
+    window.addEventListener("intro:done", show);
+    if ((window as any).__introDone) setVisible(true);
+    return () => window.removeEventListener("intro:done", show);
+  }, []);
   const [step, setStep] = useState(1);
   const [qtys, setQtys] = useState<Record<string, number>>({
     Standard: 0,
@@ -58,11 +66,13 @@ export default function ReservationButton() {
     reset();
   };
 
+  if (!visible) return null;
+
   return (
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/30"
+          className="fixed inset-0 z-[70] bg-black/30"
           onClick={() => {
             setOpen(false);
             reset();
@@ -71,7 +81,7 @@ export default function ReservationButton() {
         />
       )}
       <div
-        className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md transform transition-transform duration-300 ${
+        className={`fixed inset-x-0 bottom-0 z-[80] mx-auto w-full max-w-md transform transition-transform duration-300 ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
@@ -84,7 +94,7 @@ export default function ReservationButton() {
                 setOpen(false);
                 reset();
               }}
-              className="text-xl leading-none text-[#f4f1ea]/70 hover:text-[#f4f1ea]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-lg font-bold text-[#f4f1ea] hover:bg-white/20"
               aria-label="Fermer"
             >
               ×
@@ -219,13 +229,15 @@ export default function ReservationButton() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-2 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
-      >
-        Réserver
-      </button>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-2 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
+        >
+          Réserver
+        </button>
+      )}
     </>
   );
 }
