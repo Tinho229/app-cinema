@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   openGraph : {
     title : "L'aventure de Femi",
-    description: "FÈMI est un film béninois qui raconte l’histoire de Sènan, une mère victime de violences conjugales, dépouillée de ses biens et chassée de son foyer par son mari Ola. Témoin des souffrances de sa mère, sa fille Fèmi, âgée de onze ans, décide de se battre pour rétablir la justice et récupérer ce qui lui a été injustement retiré. Une histoire poignante de courage, de résilience et de détermination face à l’injustice",
+    description: "FÈMI est un film béninois qui raconte l’histoire de Fèmi et Sènan, une mère victime de violences conjugales, dépouillée de ses biens et chassée de son foyer par son mari Ola. Témoin des souffrances de sa mère, sa fille Fèmi, âgée de onze ans, décide de se battre pour rétablir la justice et récupérer ce qui lui a été injustement retiré. Une histoire poignante de courage, de résilience et de détermination face à l’injustice",
     images : [
       { url : 'images/footer/main.jpg', width : 100 , height : 100 , alt : `Affiche d'information sur la reservation`}
       
