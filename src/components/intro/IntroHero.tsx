@@ -263,7 +263,7 @@ export function IntroHero() {
         </div>
       </aside>
 
-      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(75vw,240px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:p-6">
+      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(75vw,240px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:w-[min(86vw,320px)] md:p-6">
         <Line
           text="Acteurs principaux"
           className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
@@ -335,7 +335,7 @@ export function IntroHero() {
               window.dispatchEvent(new Event("intro:done"));
             }
           }}
-          className="absolute bottom-4 right-4 z-30 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm transition hover:bg-black/60 md:bottom-8 md:right-8"
+          className="absolute bottom-4 right-3 z-30 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm transition hover:bg-black/60 md:bottom-8 md:right-8"
         >
           Passer
         </button>

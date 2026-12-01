@@ -13,13 +13,20 @@ const TYPES = ["Standard", "VIP", "Prestige"];
 export default function ReservationButton() {
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
     const show = () => setVisible(true);
     window.addEventListener("intro:done", show);
-    if ((window as any).__introDone) setVisible(true);
+    if ((window as { __introDone?: boolean }).__introDone) setVisible(true);
     return () => window.removeEventListener("intro:done", show);
   }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    const timer = window.setTimeout(() => setCompact(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
   const [step, setStep] = useState(1);
   const [qtys, setQtys] = useState<Record<string, number>>({
     Standard: 0,
@@ -233,9 +240,28 @@ export default function ReservationButton() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-2 right-4 z-[85] rounded-full bg-[#e8d5a3] px-5 py-3 font-semibold text-black shadow-lg transition hover:scale-105"
+          aria-label="Réserver via WhatsApp"
+          className={`fixed bottom-3 right-4 z-[85] flex h-12 items-center justify-center overflow-hidden rounded-full bg-[#e8d5a3] font-semibold text-black shadow-lg transition-all duration-700 ease-in-out hover:scale-105 ${
+            compact ? "w-12" : "w-[120px]"
+          }`}
         >
-          Réserver
+          <span
+            className={`whitespace-nowrap transition-all duration-500 ${
+              compact ? "w-0 scale-75 opacity-0" : "w-auto scale-100 opacity-100"
+            }`}
+          >
+            Réserver
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className={`shrink-0 transition-all duration-500 ${
+              compact ? "h-6 w-6 scale-100 opacity-100" : "h-0 w-0 scale-50 opacity-0"
+            }`}
+          >
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.81 14.08c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.12 1.01-2.41c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.14.07.15.12.32.02.51-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.27.1 1.7.8 1.99.94.29.15.48.22.55.34.07.12.07.7-.17 1.38" />
+          </svg>
         </button>
       )}
     </>
