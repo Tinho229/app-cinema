@@ -5,8 +5,12 @@ import "./globals.css";
 import "./typography.css";
 
 export const metadata: Metadata = {
-  title: "Cinema Experience",
-  description: "Une expérience cinématographique immersive.",
+  title: "L'aventure de Femi",
+  description: "FÈMI raconte l’histoire de Sènan, une mère victime de violences conjugales, dépouillée de ses biens et chassée de son foyer par son mari Ola. Témoin des souffrances de sa mère, sa fille Fèmi, âgée de onze ans, décide de se battre pour rétablir la justice et récupérer ce qui lui a été injustement retiré. Une histoire poignante de courage, de résilience et de détermination face à l’injustice",
+  icons: {
+    icon: '/images/footer/main.jpg',
+    apple: '/images/footer/main.jpg',
+  }
 };
 
 export const viewport: Viewport = {
