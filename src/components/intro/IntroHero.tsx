@@ -269,7 +269,7 @@ export function IntroHero() {
         </div>
       </aside>
 
-      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(70vw,220px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:p-6">
+      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(75vw,240px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:p-6">
         <Line
           text="Acteurs principaux"
           className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
