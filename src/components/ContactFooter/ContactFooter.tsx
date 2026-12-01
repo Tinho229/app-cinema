@@ -99,12 +99,20 @@ export default function ContactFooter() {
 
         {/* Map */}
         <section className="cf-card cf-map">
-          <iframe
-            title="Hôtel Mavilla Cotonou — carte"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.0!2d2.4535205!3d6.3756492!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x102355adaccfd86b%3A0x75feee21c758f664!2sH%C3%94TEL%20MAVILLA%20COTONOU%20(Salle%20Prestige)!5e0!3m2!1sfr!2sbj!4v1700000000000!5m2!1sfr!2sbj"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <a
+            className="cf-map__link"
+            href="https://www.google.com/maps/search/?api=1&query=Hôtel+Mavilla,+Cotonou,+Bénin"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Ouvrir l'itinéraire vers l'Hôtel Mavilla sur Google Maps"
+          >
+            <iframe
+              title="Hôtel Mavilla Cotonou — carte"
+              src="https://www.google.com/maps?q=Hôtel+Mavilla,+Cotonou,+Bénin&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </a>
         </section>
 
         {/* Contact */}
