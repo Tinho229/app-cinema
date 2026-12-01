@@ -4,9 +4,9 @@
 ================================ */
 
 .tg-layer {
-    --tg-ink: #f4f1ea;
-    --tg-muted: rgb(244 241 234 / 0.80);
-    --tg-quote: rgb(244 241 234 / 0.94);
+    --tg-ink: #ffffff;
+    --tg-muted: rgb(255 255 255 / 0.92);
+    --tg-quote: #ffffff;
     --tg-card: #131313;
     /* cartes OPAQUES : elles ne se mélangent plus entre elles */
     --tg-line: rgb(255 255 255 / 0.16);

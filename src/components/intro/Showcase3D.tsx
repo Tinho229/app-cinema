@@ -206,7 +206,7 @@ function SceneDriver() {
 
 export function Showcase3D() {
   const lens = useMemo(
-    () => new LensEffect({ kx: 0.025, ky: LAYOUT.ky, ca: 0.012, grain: 0.045, start: LAYOUT.start }),
+    () => new LensEffect({ kx: 0.025, ky: LAYOUT.ky, ca: 0.0025, grain: 0.045, start: LAYOUT.start }),
     []
   );
   return (

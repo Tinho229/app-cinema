@@ -9,8 +9,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { resetIntro, introState } from "@/lib/introState";
 import { HERO_BLUR, HERO_DIM } from "@/lib/showcaseState";
-import { RevealText } from "@/components/text/RevealText";
-import { addTextReveal } from "@/lib/textReveal";
 
 import dynamic from "next/dynamic";
 
@@ -171,11 +169,6 @@ export function IntroHero() {
       tl.to(".trait", { opacity: 0, duration: 0.25 }, after);
       tl.to(".title-end", { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, "-=0.25");
       tl.to(".title-end__line", { scaleX: 1, opacity: 1, duration: 0.9, ease: "power3.inOut" }, "<+=0.08");
-      addTextReveal(tl, titleEndRef.current, "<+=0.06", {
-        duration: 0.85,
-        amount: 0.95,
-        ease: "power3.out",
-      });
     }, scope);
 
     return () => ctx.revert();
@@ -240,31 +233,31 @@ export function IntroHero() {
           <div>
             <Line
               text="Technique production"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="AZAH PRODUCTION"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
           <div>
             <Line
               text="Co-réalisation"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="AGOÏ Ingrid/ AGOÏ Godthanks"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
           <div>
             <Line
               text="Directeur technique"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="Mahougnon Jean de Dieu"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
         </div>
@@ -273,14 +266,14 @@ export function IntroHero() {
       <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(75vw,240px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:p-6">
         <Line
           text="Acteurs principaux"
-          className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+          className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
         />
         <ul className="mt-2.5 space-y-1.5 md:mt-3 md:space-y-2">
           {["AGOSSADOU Houefa", "HESSOU Rufin - LAFIA Jacob", "TOFFOHOUSSOU GLORIA", "AGOÏ Godthanks", "HESSOU Destinol", "FIDEGNON Séverine",].map((name, i) => (
             <li key={i}>
               <Line
                 text={name}
-                className="tx-display text-base leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-lg"
+                className="tx-display text-base leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-lg"
               />
             </li>
           ))}
@@ -303,8 +296,12 @@ export function IntroHero() {
             className="title-end__line mx-auto mb-4 h-px w-16 bg-gradient-to-r from-transparent via-[#f4f1ea]/80 to-transparent sm:mb-5 sm:w-24"
           />
 
-          <p className="tx-display text-[clamp(21px,3.3vw,44px)] leading-[1.2] text-[#f4f1ea] [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(18px,2.8vw,28px)]">
-            <RevealText text="Le 22 décembre, ta fille mérite de voir à quoi ressemble une femme qui ose, qui agit et qui inspire." />
+          <h1 className="tx-display !font-semibold [-webkit-text-stroke:0.018em_currentColor] [paint-order:stroke_fill] mb-3 text-[clamp(38px,6vw,78px)] leading-none tracking-[0.04em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(28px,4.5vw,44px)]">
+            FÈMI
+          </h1>
+
+          <p className="tx-display text-[clamp(20px,3vw,38px)] leading-[1.22] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(17px,2.6vw,26px)]">
+            Le 22 décembre, ta fille ou toi même mérite de voir à quoi ressemble une femme qui ose, qui agit et qui inspire.
           </p>
 
           <div

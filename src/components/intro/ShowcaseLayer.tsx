@@ -126,6 +126,7 @@ export function ShowcaseLayer() {
     window.addEventListener("resize", place);
     const ro = new ResizeObserver(place);
     ro.observe(el);
+    if (slide) ro.observe(slide);
 
     let ctx: gsap.Context | undefined;
     let wipeTween: gsap.core.Tween | undefined;
@@ -341,7 +342,7 @@ export function ShowcaseLayer() {
       <div className="sr-only">
         {PROJECTS.map((p) => (
           <section key={p.title}>
-            <h2>{p.note.title}</h2>
+            <h3>{p.note.title}</h3>
             <p>{p.note.body}</p>
           </section>
         ))}

@@ -1,6 +1,6 @@
 :root {
-  --tx-ink: #f4f1ea;
-  --tx-muted: rgb(244 241 234 / 0.78);
+  --tx-ink: #ffffff;
+  --tx-muted: rgb(255 255 255 / 0.90);
   --tx-display: var(--font-display), Georgia, serif;
 }
 

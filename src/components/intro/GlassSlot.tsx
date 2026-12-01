@@ -144,7 +144,7 @@ void main() {
 
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, 0.95) * 0.62;
-  col = mix(col, vec3(0.035, 0.035, 0.042), 0.50);
+  col = mix(col, vec3(0.035, 0.035, 0.042), 0.58);
 
   // --- profondeur (subtile pour préserver la lecture du texte)
   float diag = 0.5 * (g.x + (1.0 - g.y));
@@ -298,7 +298,7 @@ export function GlassSlot({ i, project, phase = 0 }: Props) {
     if (!m.visible) return;
 
     const slot = slotRect("glass", i, size.width, spread, size.height);
-    const pad = slot.h * 0.14;
+    const pad = slot.h * 0.1;
     m.position.set(slot.x, slot.y, 0);
     m.scale.set(slot.w + pad * 2, slot.h + pad * 2, 1);
     const img = hero.image as HTMLImageElement;
