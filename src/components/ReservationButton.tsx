@@ -8,22 +8,46 @@ const PRICES: Record<string, number> = {
   Prestige: 15000,
 };
 
+const TYPES = ["Standard", "VIP", "Prestige"];
+
 export default function ReservationButton() {
   const [open, setOpen] = useState(false);
-  const [ticket, setTicket] = useState("Standard");
-  const [qty, setQty] = useState(1);
+  const [step, setStep] = useState(1);
+  const [qtys, setQtys] = useState<Record<string, number>>({
+    Standard: 0,
+    VIP: 0,
+    Prestige: 0,
+  });
   const [payment, setPayment] = useState("Mobile Money");
   const [pickup, setPickup] = useState("reception");
   const [address, setAddress] = useState("");
+  const [name, setName] = useState("");
+
+  const reset = () => {
+    setStep(1);
+    setQtys({ Standard: 0, VIP: 0, Prestige: 0 });
+    setPayment("Mobile Money");
+    setPickup("reception");
+    setAddress("");
+    setName("");
+  };
+
+  const total = TYPES.reduce((s, t) => s + PRICES[t] * (qtys[t] || 0), 0);
+  const hasTickets = TYPES.some((t) => (qtys[t] || 0) > 0);
 
   const submit = () => {
-    const price = PRICES[ticket];
-    const total = price * qty;
+    const parts = TYPES.filter((t) => (qtys[t] || 0) > 0).map(
+      (t) => `${qtys[t]} tickets ${t} à ${PRICES[t]} F`
+    );
+    const ticketsText =
+      parts.length > 1
+        ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1]
+        : parts[0];
     const pickupText =
       pickup === "reception"
-        ? "Retrait à la réception de l'Hôtel Mavilla"
-        : `Livraison à : ${address}`;
-    const msg = `Bonjour, je souhaite réserver ${qty} billet(s) ${ticket} (${price} F) pour l'avant-première du 22 décembre. Total : ${total} F. Paiement : ${payment}. ${pickupText}.`;
+        ? "récupérerai mes tickets à la réception de l'Hôtel Mavilla"
+        : `me faire livrer à ${address}`;
+    const msg = `Bonjour, je souhaite réserver ${ticketsText}, soit un montant total de ${total} F CFA. Je procéderai au paiement par ${payment} et ${pickupText}. La réservation est au nom de ${name}`;
     const phone = process.env.NEXT_PUBLIC_RESERVATION_WHATSAPP || "2290164458812";
     window.open(
       `https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(msg)}`,
@@ -31,28 +55,35 @@ export default function ReservationButton() {
       "noopener,noreferrer"
     );
     setOpen(false);
+    reset();
   };
 
   return (
     <>
       {open && (
         <div
-          className="fixed inset-0 z-[80] bg-black/30"
-          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-black/30"
+          onClick={() => {
+            setOpen(false);
+            reset();
+          }}
           aria-hidden="true"
         />
       )}
       <div
-        className={`fixed inset-x-0 bottom-0 z-[90] mx-auto w-full max-w-md transform transition-transform duration-300 ${
+        className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md transform transition-transform duration-300 ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
         <div className="rounded-t-2xl bg-[#1a1a1a] p-5 text-[#f4f1ea] shadow-2xl">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold">Réservation</h3>
+            <h3 className="text-lg font-semibold">Réservation — Étape {step}/2</h3>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                reset();
+              }}
               className="text-xl leading-none text-[#f4f1ea]/70 hover:text-[#f4f1ea]"
               aria-label="Fermer"
             >
@@ -60,100 +91,131 @@ export default function ReservationButton() {
             </button>
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                Type de billet
-              </label>
-              <select
-                value={ticket}
-                onChange={(e) => setTicket(e.target.value)}
-                className="w-full rounded-lg bg-black/40 p-2"
+          {step === 1 && (
+            <div className="space-y-4">
+              {TYPES.map((t) => (
+                <div key={t} className="flex items-center justify-between gap-3">
+                  <span className="w-40 text-sm">{t} — {PRICES[t]} F</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={qtys[t]}
+                    onChange={(e) =>
+                      setQtys((prev) => ({
+                        ...prev,
+                        [t]: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                    className="w-16 rounded-lg bg-black/40 p-2"
+                  />
+                </div>
+              ))}
+
+              {hasTickets && (
+                <p className="text-right font-semibold">Total : {total} F</p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                disabled={!hasTickets}
+                className="w-full rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
               >
-                <option value="Standard">Standard — 5 000 F</option>
-                <option value="VIP">VIP — 10 000 F</option>
-                <option value="Prestige">Prestige — 15 000 F</option>
-              </select>
+                Suivant
+              </button>
             </div>
+          )}
 
-            <div>
-              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                Nombre de billets
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={qty}
-                onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded-lg bg-black/40 p-2"
-              />
-            </div>
+          {step === 2 && (
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                  Mode de paiement
+                </label>
+                <div className="flex gap-3">
+                  {["Mobile Money", "Espèces"].map((m) => (
+                    <label key={m} className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="payment"
+                        value={m}
+                        checked={payment === m}
+                        onChange={() => setPayment(m)}
+                      />
+                      {m}
+                    </label>
+                  ))}
+                </div>
+              </div>
 
-            <div>
-              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                Mode de paiement
-              </label>
-              <div className="flex gap-3">
-                {["Mobile Money", "Espèces"].map((m) => (
-                  <label key={m} className="flex items-center gap-2">
+              <div>
+                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                  Mode de retrait
+                </label>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2">
                     <input
                       type="radio"
-                      name="payment"
-                      value={m}
-                      checked={payment === m}
-                      onChange={() => setPayment(m)}
+                      name="pickup"
+                      value="reception"
+                      checked={pickup === "reception"}
+                      onChange={() => setPickup("reception")}
                     />
-                    {m}
+                    À la réception de l'Hôtel Mavilla
                   </label>
-                ))}
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="pickup"
+                      value="delivery"
+                      checked={pickup === "delivery"}
+                      onChange={() => setPickup("delivery")}
+                    />
+                    Livraison
+                  </label>
+                </div>
+                {pickup === "delivery" && (
+                  <input
+                    type="text"
+                    placeholder="Adresse de livraison"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className="mt-2 w-full rounded-lg bg-black/40 p-2"
+                  />
+                )}
               </div>
-            </div>
 
-            <div>
-              <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
-                Mode de retrait
-              </label>
-              <div className="space-y-2">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="pickup"
-                    value="reception"
-                    checked={pickup === "reception"}
-                    onChange={() => setPickup("reception")}
-                  />
-                  À la réception de l'Hôtel Mavilla
+              <div>
+                <label className="mb-1 block text-xs uppercase tracking-wide text-[#f4f1ea]/70">
+                  Nom complet
                 </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="pickup"
-                    value="delivery"
-                    checked={pickup === "delivery"}
-                    onChange={() => setPickup("delivery")}
-                  />
-                  Livraison
-                </label>
-              </div>
-              {pickup === "delivery" && (
                 <input
                   type="text"
-                  placeholder="Adresse de livraison"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="mt-2 w-full rounded-lg bg-black/40 p-2"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-lg bg-black/40 p-2"
                 />
-              )}
-            </div>
+              </div>
 
-            <button
-              type="button"
-              onClick={submit}
-              className="w-full rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black"
-            >
-              Envoyer sur WhatsApp
-            </button>
-          </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-1/2 rounded-lg border border-[#f4f1ea]/30 py-3"
+                >
+                  Retour
+                </button>
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={!name.trim() || (pickup === "delivery" && !address.trim())}
+                  className="w-1/2 rounded-lg bg-[#e8d5a3] py-3 font-semibold text-black disabled:opacity-40"
+                >
+                  Envoyer sur WhatsApp
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
