@@ -1,5 +1,13 @@
-import ContactFooter from "@/components/ContactFooter/ContactFooter";
+"use client";
+
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { HERO_DIM } from "@/lib/showcaseState";
+
+const ContactFooter = dynamic(
+  () => import("@/components/ContactFooter/ContactFooter").then((m) => m.default),
+  { ssr: false }
+);
 
 /* Flou du fond du footer, en px. 0 = image nette (seule la luminosité baisse). */
 const FOOTER_BLUR = 0;
@@ -14,11 +22,22 @@ const FOOTER_BG_OVERRIDE = ".footer-layer .contact-footer { background: transpar
 
 /* Le footer vit DANS la section épinglée du hero, au-dessus de tout (z-70).
    Invisible au départ ; ShowcaseLayer le révèle colonne par colonne.
-
-   - .footer-layer : cadre plein écran, masqué par colonnes (mask CSS), SANS fond
-   - .footer-bg    : l'image du hero, assombrie (HERO_DIM), c'est le seul fond
-   - .footer-slide : le footer, qui défile dans le cadre si l'écran est court */
+   ContactFooter (images + carte Google Maps) n'est monté qu'à l'approche
+   de la section basse pour économiser la data au chargement initial. */
 export function FooterLayer() {
+  const [mountFooter, setMountFooter] = useState(false);
+
+  useEffect(() => {
+    const onSection = (e: Event) => {
+      const detail = (e as CustomEvent<{ inShowcase?: boolean; inFooter?: boolean }>).detail;
+      if (detail?.inShowcase || detail?.inFooter) {
+        setMountFooter(true);
+      }
+    };
+    window.addEventListener("section:change", onSection);
+    return () => window.removeEventListener("section:change", onSection);
+  }, []);
+
   return (
     // fond noir de secours si l'image hero met du temps à charger
     <div className="footer-layer invisible pointer-events-none absolute inset-0 z-[70] overflow-hidden bg-black [&_iframe]:pointer-events-none">
@@ -27,7 +46,8 @@ export function FooterLayer() {
       <div className="footer-bg absolute inset-0 overflow-hidden" aria-hidden="true">
         <img
           src="/images/hero.webp"
-          alt=""
+          alt="Fèmi — affiche du film"
+          loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
@@ -39,7 +59,7 @@ export function FooterLayer() {
       </div>
 
       <div className="footer-slide absolute inset-x-0 top-0">
-        <ContactFooter />
+        {mountFooter && <ContactFooter />}
       </div>
     </div>
   );

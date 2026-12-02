@@ -2,11 +2,7 @@
 export const footerData = {
   brand: "ATELIER",
   title: "GET IN\nTOUCH",
-  menu: [
-    { label: "MENU", href: "#menu" },
-    { label: "ABOUT", href: "#about" },
-    { label: "BOOK A TABLE", href: "#booking" },
-  ],
+  
 
   openingTitle: "AVANT-PREMIÈRE EXCLUSIVE",
   openingHours: [
@@ -21,7 +17,7 @@ export const footerData = {
     { category: "PRESTIGE", price: "15 000 F" },
   ],
   reservationPhone: "+229 01 47 24 40 56",
-  tagline: "Ne manquez pas ce grand rendez-vous.",
+  tagline: "Billets également disponibles à la réception de l'Hôtel Mavilla.",
 
   gallery: [
     { src: "/images/suitesMavilla/s1.webp", alt: "Fèmi — portrait", position: "center 20%" },
@@ -32,12 +28,12 @@ export const footerData = {
 
   mainImage: "/images/footer/main.jpg",
 
-  contactTitle: "CONTACT / ADDRESSE",
+  contactTitle: "CONTACT",
   addressLabel: "ADDRESS",
   address: ["Hôtel Mavilla, Cotonou, Bénin"],
 
   phoneLabel: "TELEPHONE",
-  phone: "+229 01 97 19 83 00",
+  phone: "+229 01 47 24 40 56",
 
   emailLabel: "EMAIL",
   email: "hotelmavilla@yahoo.com",

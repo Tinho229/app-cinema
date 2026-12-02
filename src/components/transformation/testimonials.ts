@@ -1,11 +1,8 @@
-/* Contenu de la section « Transformation gallery ».
-   L'ordre = l'ordre d'arrivée : la 1re carte est celle du fond, la dernière
-   arrive par-dessus. Les images sont des placeholders : remplace-les par
-   les tiennes (ex. /images/transformation/daniel.png). */
+/* Contenu de la section « La Personnalité de Fèmi ». */
 
 export type Testimonial = {
   name: string;
-  age: number;
+  age?: number;
   quote: string;
   program: string;
   result: string;
@@ -20,38 +17,36 @@ export const GALLERY_TITLE = ["Les traits, qui font de", "Fèmi ce qu'elle est."
 
 export const TESTIMONIALS: readonly Testimonial[] = [
   {
-    name: "Michelle OBAMA",
-    age: 62 ,
-    quote: "Il n'y a aucune limite à ce que nous, les femmes, pouvons accomplir. Chaque rêve mérite d'être poursuivi.",
-    program: "Girls' Education",
-    result: "62 million girls out of school",
-    duration: "Let Girls Learn · 2015",
+    name: "Courage",
+    quote:
+      "Affronter la peur et se relever, même quand tout semble perdu : c’est ainsi qu’une femme trace son propre chemin.",
+    program: "Force intérieure",
+    result: "Refuser la résignation",
+    duration: "Fèmi · Chapitre I",
     image: "/images/temoignages/c3.webp",
     imagePosition: "50% 18%",
-    alt: "Daniel F. à l’entraînement",
+    alt: "Fèmi — Courage",
   },
-  
   {
-    name: "Serena Williams",
-    age: 45,
-    quote: "Une femme qui croit en elle peut déplacer les limites que le monde lui impose.",
-    program: "Inner Strength",
-    result: "Breaking Barriers",
-    duration: "Believe & Rise",
+    name: "Mental d’acier",
+    quote:
+      "Les épreuves peuvent éprouver le corps, jamais la volonté de celle qui croit en sa propre valeur.",
+    program: "Résilience",
+    result: "Transformer l’épreuve en force",
+    duration: "Fèmi · Chapitre II",
     image: "/images/temoignages/c2.webp",
     imagePosition: "34% 20%",
-    alt: "Samuel K. à l’entraînement",
+    alt: "Fèmi — Mental d’acier",
   },
-
   {
-    name: "Michelle Obama",
-    age: 62 ,
-    quote: "Elle n'a pas besoin de permission pour devenir celle qu'elle rêve d'être. Elle a le droit de voir grand, de faire entendre sa voix .",
-    program: "Self-Determination",
-    result: "Confidence & Independence",
-    duration: "Own Your Future",
+    name: "Détermination",
+    quote:
+      "Elle n’attend pas que le monde lui rende justice : elle avance, tient tête et reprend ce qui lui revient.",
+    program: "Reconquête",
+    result: "Dignité et justice",
+    duration: "Fèmi · Chapitre III",
     image: "/images/temoignages/c1.webp",
     imagePosition: "53% 22%",
-    alt: "Nadia O. à la salle",
+    alt: "Fèmi — Détermination",
   },
 ];

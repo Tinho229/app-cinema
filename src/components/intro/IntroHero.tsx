@@ -1,15 +1,16 @@
 "use client";
 import { FooterLayer } from "./FooterLayer";
 import { ShowcaseLayer } from "./ShowcaseLayer";
-import { TransformationGallery } from "@/components/transformation/TransformationGallery";
 import dynamic from "next/dynamic";
+const TransformationGallery = dynamic(
+  () => import("@/components/transformation/TransformationGallery").then((m) => ({ default: m.TransformationGallery })),
+  { ssr: false, loading: () => null }
+);
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { resetIntro, introState } from "@/lib/introState";
 import { isStackedViewport } from "@/lib/showcaseLayout";
 import { HERO_BLUR, HERO_DIM } from "@/lib/showcaseState";
-import { RevealText } from "@/components/text/RevealText";
-import { addTextReveal } from "@/lib/textReveal";
 
 const Scene3D = dynamic(
   () => import("./ClapScene").then((m) => ({ default: m.ClapScene })),
@@ -67,7 +68,9 @@ function Line({ text, className = "" }: { text: string; className?: string }) {
 export function IntroHero() {
   const root = useRef<HTMLElement>(null);
   const titleEndRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [run] = useState(0);
   const [webgl, setWebgl] = useState(false);
   const tiles = useMemo(() => buildTiles(), []);
@@ -77,6 +80,16 @@ export function IntroHero() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!mobile) setWebgl(true);
   }, []);
+
+  useEffect(() => {
+    if (!done) return;
+    const onScroll = () => {
+      if (window.scrollY > 4) setScrolled(true);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [done]);
 
   useEffect(() => {
     const scope = root.current;
@@ -100,10 +113,12 @@ export function IntroHero() {
         defaults: { ease: "power3.out" },
         onComplete: () => {
           setDone(true);
+          (window as { __introDone?: boolean }).__introDone = true;
           // Débloque le scroll (écouté par <SmoothScroll />)
           window.dispatchEvent(new Event("intro:done"));
         },
       });
+      tlRef.current = tl;
 
       if (!mobile) {
         tl.to(introState, { scale: 1, duration: 1.15, ease: "back.out(1.5)" }, 0.2);
@@ -173,11 +188,6 @@ export function IntroHero() {
       tl.to(".trait", { opacity: 0, duration: 0.25 }, after);
       tl.to(".title-end", { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, `${after}+=0.15`);
       tl.to(".title-end__line", { scaleX: 1, opacity: 1, duration: 0.9, ease: "power3.inOut" }, "<+=0.08");
-      addTextReveal(tl, titleEndRef.current, "<+=0.06", {
-        duration: 0.85,
-        amount: 0.95,
-        ease: "power3.out",
-      });
     }, scope);
 
     return () => ctx.revert();
@@ -193,24 +203,18 @@ export function IntroHero() {
           floutée et assombrie) apparaît par-dessus en fondu : l'effet « luminosité
           baissée ». C'est un calque DOM sous le canvas WebGL : il n'a aucun effet
           sur les images. Réglages : HERO_DIM / HERO_BLUR dans lib/showcaseState.ts */}
-      <div className="hero-media absolute inset-0">
+       <div className="hero-media absolute inset-0 overflow-hidden will-change-transform">
         <img
           src="/images/hero.webp"
-          alt="Blond"
+          alt="Fèmi — affiche du film"
           className="hero-bg absolute inset-0 h-full w-full object-cover"
+          decoding="async"
         />
         <div
-          className="hero-soft pointer-events-none absolute inset-0 overflow-hidden opacity-0"
+          className="hero-soft pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]"
           aria-hidden="true"
+          style={{ backdropFilter: `blur(${HERO_BLUR}px)`, WebkitBackdropFilter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
         >
-          <img
-            src="/images/hero.webp"
-            alt=""
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-            // scale : cache le bord transparent que crée le flou
-            style={{ filter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
-          />
           <div className="absolute inset-0 bg-black" style={{ opacity: 1 - HERO_DIM }} />
         </div>
       </div>
@@ -250,47 +254,47 @@ export function IntroHero() {
           <div>
             <Line
               text="Technique production"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="AZAH PRODUCTION"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
           <div>
             <Line
               text="Co-réalisation"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="AGOÏ Ingrid/ AGOÏ Godthanks"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
           <div>
             <Line
               text="Directeur technique"
-              className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+              className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
             />
             <Line
               text="Mahougnon Jean de Dieu"
-              className="tx-display mt-1 text-[15px] leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-base"
+              className="tx-display mt-1 text-[15px] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-base"
             />
           </div>
         </div>
       </aside>
 
-      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(82vw,280px)] p-4 sm:bottom-5 sm:left-5 md:bottom-8 md:left-8 md:p-6">
+      <aside className="glass-panel glass-bl bottom-3 left-3 w-[min(75vw,240px)] p-4 sm:bottom-5 sm:left-5 sm:w-[min(82vw,280px)] md:bottom-8 md:left-8 md:w-[min(86vw,320px)] md:p-6">
         <Line
           text="Acteurs principaux"
-          className="text-xs font-medium text-[#f4f1ea]/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:text-[13px]"
+          className="text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:text-[13px]"
         />
         <ul className="mt-2.5 space-y-1.5 md:mt-3 md:space-y-2">
           {["AGOSSADOU Houefa", "HESSOU Rufin - LAFIA Jacob", "TOFFOHOUSSOU GLORIA", "AGOÏ Godthanks", "HESSOU Destinol", "FIDEGNON Séverine",].map((name, i) => (
             <li key={i}>
               <Line
                 text={name}
-                className="tx-display text-base leading-snug text-[#f4f1ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] md:text-lg"
+                className="tx-display text-base leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] md:text-lg"
               />
             </li>
           ))}
@@ -300,7 +304,7 @@ export function IntroHero() {
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-5 sm:px-8">
         <div
           ref={titleEndRef}
-          className="title-end relative mx-auto max-w-3xl px-4 py-6 text-center sm:px-10 sm:py-8"
+          className="title-end relative mx-auto max-w-3xl px-4 py-6 text-center opacity-0 sm:px-10 sm:py-8"
         >
           {/* Halo sombre progressif pour garantir la lisibilité sur le centre lumineux */}
           <div
@@ -313,8 +317,12 @@ export function IntroHero() {
             className="title-end__line mx-auto mb-4 h-px w-16 bg-gradient-to-r from-transparent via-[#f4f1ea]/80 to-transparent sm:mb-5 sm:w-24"
           />
 
-          <p className="tx-display text-[clamp(21px,3.3vw,44px)] leading-[1.2] text-[#f4f1ea] [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(18px,2.8vw,28px)]">
-            <RevealText text="Le 22 décembre, ta fille mérite de voir à quoi ressemble une femme qui ose, qui agit et qui inspire." />
+          <h1 className="tx-display !font-semibold [-webkit-text-stroke:0.018em_currentColor] [paint-order:stroke_fill] mb-3 text-[clamp(38px,6vw,78px)] leading-none tracking-[0.04em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(28px,4.5vw,44px)]">
+            FÈMI
+          </h1>
+
+          <p className="tx-display text-[clamp(20px,3vw,38px)] leading-[1.22] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.95),0_1px_6px_rgba(0,0,0,0.95)] [@media(max-height:480px)]:text-[clamp(17px,2.6vw,26px)]">
+            Le 22 décembre, ta fille ou toi même mérite de voir à quoi ressemble une femme qui ose, qui agit et qui inspire.
           </p>
 
           <div
@@ -324,9 +332,9 @@ export function IntroHero() {
         </div>
       </div>
 
-      {/* Invite à défiler, visible quand l'intro est terminée */}
-      {done && (
-        <div className="scroll-hint pointer-events-none absolute inset-x-0 bottom-4 z-20 flex items-center justify-center md:inset-x-auto md:right-8 md:bottom-8 md:justify-end">
+      {/* Invite à défiler, visible quand l'intro est terminée jusqu'au premier scroll */}
+      {done && !scrolled && (
+        <div className="scroll-hint pointer-events-none absolute bottom-4 left-4 z-20 flex items-center justify-start md:bottom-8 md:left-8">
           <div className="flex items-center gap-3 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm">
             <span>Faites défiler</span>
             <span className="h-px w-8 animate-pulse bg-[#f4f1ea]/85 md:w-10" />
@@ -334,7 +342,25 @@ export function IntroHero() {
         </div>
       )}
 
-      <div className="flash pointer-events-none absolute inset-0 z-50 bg-[#f4f1ea]" />
+      {/* Bouton « Passer » */}
+      {!done && (
+        <button
+          type="button"
+          onClick={() => {
+            if (done) return;
+            const tl = tlRef.current;
+            if (tl) {
+              tl.progress(1);
+            } else {
+              setDone(true);
+              window.dispatchEvent(new Event("intro:done"));
+            }
+          }}
+          className="absolute bottom-4 right-3 z-30 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-medium text-[#f4f1ea] backdrop-blur-sm transition hover:bg-black/60 md:bottom-8 md:right-8"
+        >
+          Passer
+        </button>
+      )}
       <ShowcaseLayer />
 
       {/* Section « Transformation gallery » : monte du bas vers le haut au premier

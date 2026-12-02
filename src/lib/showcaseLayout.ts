@@ -17,10 +17,10 @@ export const CARD_ASPECT = 1.6;
 export const FOCUS = 0;
 
 export const LAYOUT = {
-  w: 0.24, //        largeur d'une carte / largeur d'écran (desktop)
+  w: 0.226, //       largeur d'une carte / largeur d'écran (desktop, 2 cartes lisibles sans coupure)
   wMobile: 0.86, //  idem sur mobile portrait (carte active lisible et centrée)
-  gap: 0.07, //      espace entre cartes, en largeur de carte
-  mid: 0.03, //      espace entre la dernière image et le premier verre, en largeur d'écran
+  gap: 0.065, //     espace entre cartes, en largeur de carte
+  mid: 0.028, //     espace entre la dernière image et le premier verre, en largeur d'écran
   ky: 0.06, //       hauteur supplémentaire vers les côtés (lentille)
   start: 0.9, //     la courbure ne démarre qu'à 90 % de la demi-largeur
 } as const;
@@ -44,8 +44,7 @@ function metrics(W: number, H = 900) {
   } else if (W < 1200) {
     // Tablette / petit écran / mobile paysage : agrandit la carte proportionnellement
     // pour préserver la lisibilité des textes dans les verres, borné par la hauteur.
-    const t = Math.max(0, Math.min(1, (W - 768) / (1200 - 768)));
-    const ratio = W < 768 ? 0.34 : lerp(0.33, LAYOUT.w, t);
+    const ratio = W < 768 ? 0.34 : LAYOUT.w;
     const maxByHeight = Math.max(160, H * 0.56 * CARD_ASPECT);
     w = Math.min(W * ratio, maxByHeight);
   } else {

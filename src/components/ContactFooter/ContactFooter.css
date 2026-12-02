@@ -10,9 +10,9 @@
   align-items: stretch;
   gap: 16px;
   padding: 16px;
-  color: #e9e4da;
+  color: #ffffff;
   font-family: var(--font-body), Arial, sans-serif;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
 }
 
 .contact-footer a {
@@ -120,6 +120,10 @@
 }
 
 .cf-card {
+  background: rgba(6, 6, 6, 0.16);
+}
+
+.cf-map {
   background: transparent;
 }
 
@@ -128,9 +132,9 @@
   text-align: center;
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(18px, 1.6vw, 24px);
+  font-size: clamp(20px, 1.7vw, 26px);
   line-height: 1.1;
-  color: #f4f1ea;
+  color: #ffffff;
 }
 
 /* Opening — avant-première event */
@@ -146,20 +150,21 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  font-size: 12.5px;
-  color: #f4f1ea;
+  font-size: 14px;
+  color: #ffffff;
 }
 
 .cf-opening__day {
   flex-shrink: 0;
-  color: rgba(244, 241, 234, 0.72);
-  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13.5px;
   letter-spacing: 0.4px;
 }
 
 .cf-opening__hours {
   font-weight: 600;
   text-align: right;
+  color: #ffffff;
 }
 
 /* Ticket table */
@@ -168,9 +173,9 @@
 }
 
 .cf-opening__ticket-title {
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 0.9px;
-  color: rgba(244, 241, 234, 0.72);
+  color: rgba(255, 255, 255, 0.92);
   margin: 0 0 6px;
   text-transform: uppercase;
 }
@@ -181,13 +186,13 @@
 }
 
 .cf-opening__table tr+tr td {
-  border-top: 1px solid rgba(244, 241, 234, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .cf-opening__table td {
   padding: 4px 2px;
-  font-size: 12.5px;
-  color: #f4f1ea;
+  font-size: 14px;
+  color: #ffffff;
 }
 
 .cf-opening__cat {
@@ -198,8 +203,8 @@
 .cf-opening__price {
   text-align: right;
   font-weight: 700;
-  font-size: 13px;
-  color: #e8d5a3;
+  font-size: 14.5px;
+  color: #fff3cc;
 }
 
 /* Reservation */
@@ -211,20 +216,20 @@
   flex-wrap: wrap;
   gap: 6px;
   padding-top: 8px;
-  border-top: 1px solid rgba(244, 241, 234, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .cf-opening__res-label {
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 0.7px;
-  color: rgba(244, 241, 234, 0.65);
+  color: rgba(255, 255, 255, 0.92);
   text-transform: uppercase;
 }
 
 .cf-opening__res-phone {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
-  color: #e8d5a3;
+  color: #fff3cc;
   letter-spacing: 0.5px;
   text-decoration: none;
 }
@@ -236,9 +241,9 @@
 /* Tagline */
 .cf-opening__tagline {
   margin: 6px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  color: rgba(244, 241, 234, 0.6);
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.92);
   font-style: italic;
   text-align: center;
 }
@@ -287,7 +292,15 @@
   height: 100%;
   inset: 0;
   border: 0;
-  filter: grayscale(1) invert(0.9) contrast(0.85);
+  pointer-events: none;
+}
+
+.cf-map__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
 }
 
 /* ================================
@@ -313,17 +326,17 @@
 
 .cf-contact__row {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
-  font-size: 13px;
-  color: #f4f1ea;
+  font-size: 14px;
+  color: #ffffff;
 }
 
 .cf-contact__label {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.8px;
-  color: rgba(244, 241, 234, 0.78);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .cf-contact__value {
@@ -354,7 +367,7 @@
   grid-column: 1 / -1;
   grid-row: 3;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   min-width: 0;
   font-size: 11px;
@@ -368,6 +381,7 @@
   justify-content: center;
   padding: 8px 12px;
   text-align: center;
+  background: rgba(6, 6, 6, 0.16);
 }
 
 .cf-legal__cell svg {
@@ -392,9 +406,9 @@
 
 .cf-legal__label,
 .cf-legal__copy {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.9px;
-  color: rgba(244, 241, 234, 0.7);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .cf-legal__icons {
@@ -403,14 +417,15 @@
 }
 
 .cf-legal__name {
-  font-size: 11px;
-  color: #f4f1ea;
+  font-size: 12.5px;
+  color: #ffffff;
 }
 
 @media (max-height: 760px) and (min-width: 1101px) {
   .contact-footer {
     grid-template-columns: clamp(220px, min(25vw, calc((100dvh - 24px) * 726 / 1080)), 360px) minmax(0, 1fr);
     min-height: 100dvh;
+    height: 100dvh;
     gap: 12px;
     padding: 12px 16px;
   }
@@ -422,37 +437,57 @@
   }
 
   .cf-right {
-    min-height: calc(100dvh - 24px);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 48px;
-    gap: 12px;
+    min-height: 0;
+    height: calc(100dvh - 24px);
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) 44px;
+    gap: 10px;
   }
 
   .cf-opening,
   .cf-contact {
-    padding: 12px 16px;
+    padding: 10px 16px;
+  }
+
+  .cf-card__title {
+    font-size: clamp(17px, 1.5vw, 22px);
   }
 
   .cf-opening__list {
-    gap: 4px;
-    margin-top: 8px;
+    gap: 3px;
+    margin-top: 6px;
+  }
+
+  .cf-opening__row,
+  .cf-opening__day {
+    font-size: 13px;
   }
 
   .cf-opening__tickets {
-    margin-top: 8px;
+    margin-top: 6px;
+  }
+
+  .cf-opening__ticket-title {
+    margin-bottom: 3px;
   }
 
   .cf-opening__table td {
-    padding: 3px 2px;
+    padding: 2px 2px;
+    font-size: 13px;
   }
 
   .cf-opening__reservation {
-    margin-top: 8px;
-    padding-top: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+
+  .cf-opening__tagline {
+    margin-top: 3px;
+    font-size: 12px;
   }
 
   .cf-contact__list {
-    gap: 12px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 8px;
   }
 
   .cf-map {
@@ -460,9 +495,11 @@
   }
 }
 
-/* ================================
-   TABLET
-================================ */
+@media (min-width: 1101px) {
+  .cf-legal {
+    display: none;
+  }
+}
 
 @media (max-width: 1100px) {
   .contact-footer {
@@ -493,36 +530,46 @@
 @media (max-width: 700px) {
   .contact-footer {
     /* Sur mobile, hauteur = auto (le contenu dicte la taille).
-       min-height 100dvh garantit qu'on remplit au moins l'écran,
-       mais n'empêche pas l'expansion si le contenu est plus grand. */
+       min-height 100dvh garantit qu'on remplit au moins l'Ã©cran,
+       mais n'empÃªche pas l'expansion si le contenu est plus grand. */
     min-height: 100dvh;
     height: auto;
     padding: 10px;
+    padding-bottom: 80px;
     gap: 10px;
   }
 
   .cf-visual,
-  .cf-gallery,
-  .cf-map {
+  .cf-gallery {
+    display: none;
+  }
+
+  .cf-contact,
+  .cf-legal {
     display: none;
   }
 
   .cf-right {
     /* Chaque carte garde sa hauteur naturelle ; l'espace restant est réparti
        entre les blocs pour éviter qu'une carte soit étirée inutilement. */
-    min-height: calc(100dvh - 20px);
+    min-height: calc(100dvh - 90px);
     height: auto;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-content: space-between;
+    grid-template-rows: auto minmax(180px, 1fr);
+    align-content: stretch;
     gap: 10px;
   }
 
   .cf-opening,
   .cf-contact,
+  .cf-map,
   .cf-legal {
     grid-column: 1;
     grid-row: auto;
+  }
+
+  .cf-map {
+    min-height: 180px;
   }
 
   .cf-opening {
@@ -535,12 +582,40 @@
   }
 
   .cf-opening__row {
-    font-size: 12.5px;
+    font-size: 14.5px;
     gap: 8px;
   }
 
+  .cf-opening__day {
+    font-size: 14px;
+  }
+
+  .cf-opening__ticket-title {
+    font-size: 13px;
+  }
+
+  .cf-opening__table td {
+    font-size: 14.5px;
+  }
+
+  .cf-opening__price {
+    font-size: 15px;
+  }
+
+  .cf-opening__res-label {
+    font-size: 13px;
+  }
+
+  .cf-opening__res-phone {
+    font-size: 15.5px;
+  }
+
+  .cf-opening__tagline {
+    font-size: 13px;
+  }
+
   .cf-card__title {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .cf-contact {
@@ -555,9 +630,9 @@
   }
 
   .cf-contact__row {
-    grid-template-columns: 74px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .cf-contact__value,

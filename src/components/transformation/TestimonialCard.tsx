@@ -12,8 +12,12 @@ export function TestimonialCard({ item, index }: { item: Testimonial; index: num
         <div>
           <p className="tg-name">
             <RevealText text={item.name} />
-            <RevealText text="–" />
-            <RevealText text={String(item.age)} />
+            {item.age !== undefined && (
+              <>
+                <RevealText text="–" />
+                <RevealText text={String(item.age)} />
+              </>
+            )}
           </p>
           <p className="tg-quote">
             <RevealText text={item.quote} />

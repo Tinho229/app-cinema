@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { showcaseState } from "@/lib/showcaseState";
@@ -79,6 +79,16 @@ function paintWipe(el: HTMLElement, t: number, width: number) {
 
 export function ShowcaseLayer() {
   const layer = useRef<HTMLDivElement>(null);
+  const [loadScene, setLoadScene] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.scrollY > 2) setLoadScene(true);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const el = layer.current;
@@ -95,7 +105,9 @@ export function ShowcaseLayer() {
     }
     const wipe = { p: 0 };
     const repaintWipe = () => {
-      if (footer) paintWipe(footer, wipe.p, el.clientWidth);
+      if (footer && wipe.p > 0 && wipe.p < 1) paintWipe(footer, wipe.p, el.clientWidth);
+      else if (footer && wipe.p >= 1) clearMask(footer);
+      else if (footer && wipe.p <= 0) clearMask(footer);
     };
 
     // cadre, légende et filtres suivent la disposition (px, calculés depuis largeur + hauteur)
@@ -126,6 +138,7 @@ export function ShowcaseLayer() {
     window.addEventListener("resize", place);
     const ro = new ResizeObserver(place);
     ro.observe(el);
+    if (slide) ro.observe(slide);
 
     let ctx: gsap.Context | undefined;
     let wipeTween: gsap.core.Tween | undefined;
@@ -138,6 +151,13 @@ export function ShowcaseLayer() {
       wipe.p = 0;
       repaintWipe();
       let footerShown = false;
+      let lastShowcase = false;
+      const emitSection = (inShowcase: boolean, inFooter: boolean) => {
+        window.dispatchEvent(
+          new CustomEvent("section:change", { detail: { inShowcase, inFooter } })
+        );
+      };
+      emitSection(false, false);
 
       ctx = gsap.context(() => {
         const tl = gsap.timeline({
@@ -158,10 +178,15 @@ export function ShowcaseLayer() {
               showcaseState.active = active;
               if (active) showcaseState.invalidate?.();
 
+              const inShowcase = t >= start - 0.05 && t < footerAt;
+              let sectionChanged = inShowcase !== lastShowcase;
+              lastShowcase = inShowcase;
+
               if (footer) {
                 const shouldShow = t >= footerAt;
                 if (shouldShow !== footerShown) {
                   footerShown = shouldShow;
+                  sectionChanged = true;
                   wipeTween?.kill();
                   if (shouldShow) {
                     footer.style.visibility = "visible";
@@ -195,6 +220,7 @@ export function ShowcaseLayer() {
                   }
                 }
               }
+              if (sectionChanged) emitSection(inShowcase, footerShown);
             },
           },
         });
@@ -313,9 +339,11 @@ export function ShowcaseLayer() {
       className="showcase pointer-events-none absolute inset-0 z-[60] overflow-hidden text-[#f4f1ea]"
     >
       <div className="sc-stage sc-stage--gl">
-        <Suspense fallback={null}>
-          <Showcase3D />
-        </Suspense>
+        {loadScene && (
+          <Suspense fallback={null}>
+            <Showcase3D />
+          </Suspense>
+        )}
       </div>
 
       <div className="sc-filters z-30 px-3 opacity-0">
@@ -341,7 +369,7 @@ export function ShowcaseLayer() {
       <div className="sr-only">
         {PROJECTS.map((p) => (
           <section key={p.title}>
-            <h2>{p.note.title}</h2>
+            <h3>{p.note.title}</h3>
             <p>{p.note.body}</p>
           </section>
         ))}

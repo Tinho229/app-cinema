@@ -1,107 +1,84 @@
 import { gsap } from "@/lib/gsap";
-import { addTextReveal, prefersReducedMotion } from "@/lib/textReveal";
+import { addTextReveal } from "@/lib/textReveal";
 
 /* Durées en unités de timeline (1 unité = SCROLL_PER_UNIT % d'écran de scroll,
-   voir ShowcaseLayer.tsx). Plus grand = plus de scroll pour la même animation. */
+   voir ShowcaseLayer.tsx). */
 export const GALLERY_TIMING = {
-  enter: 2, //   la section monte du bas, avec sa 1re carte (texte + image ensemble)
-  hold: 0.8, //  pause entre deux événements
-  rise: 1.6, //  chaque carte suivante monte du bas, texte + image ensemble
-  exit: 2, //    la section repart vers le haut
-  overlap: 0.45, // part de la sortie après laquelle ShowcaseLayer démarre
-  media: 1.4, // révélation d'une image : rideau + zoom arrière
+  enter: 2,
+  hold: 0.9,
+  rise: 1.5,
+  exit: 2,
+  overlap: 0.45,
 } as const;
 
-/**
- * Ajoute à la timeline principale (celle de ShowcaseLayer) :
- *   1. la section qui monte du bas vers le haut (1re carte incluse)
- *   2. les cartes suivantes, une par une, du bas vers le haut
- *   3. la sortie de la section vers le haut
- * + l'animation des images de témoignage et celle des textes.
- * Renvoie l'instant où la scène des images doit démarrer.
- * À appeler dans le gsap.context de ShowcaseLayer, AVANT les autres tweens.
- */
+const CX = 340;
+const CY = 300;
+const R = 270;
+// Angles sur le demi-cercle gauche (π = tout à gauche ; 2π/3 = haut ; 4π/3 = bas)
+const START_ANGLE = (2 * Math.PI) / 3;
+const END_ANGLE = (4 * Math.PI) / 3;
+
 export function addGalleryTimeline(tl: gsap.core.Timeline, root: HTMLElement) {
   const layer = root.querySelector<HTMLElement>(".tg-layer");
   if (!layer) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn(
-        "[ShowcaseLayer] .tg-layer introuvable : <TransformationGallery /> doit être rendu dans la <section> d'IntroHero. La section est ignorée."
-      );
-    }
     return { showcaseAt: 0 };
   }
 
-  const { enter, hold, rise, exit, overlap, media } = GALLERY_TIMING;
-  const cards = gsap.utils.toArray<HTMLElement>(".tg-card", layer);
-  const calm = prefersReducedMotion();
+  const { enter, hold, rise, exit, overlap } = GALLERY_TIMING;
+  const items = gsap.utils.toArray<HTMLElement>(".tg-dial__item", layer);
+  const orb = layer.querySelector<SVGCircleElement>(".tg-dial__orb");
 
-  /* Image d'une carte : le cadre s'ouvre en rideau (du bas vers le haut) pendant
-     que l'image revient de plus loin (zoom 1.45 -> 1) en remontant légèrement. */
-  const revealImage = (card: HTMLElement, at: number) => {
-    if (calm) return;
-    const frame = card.querySelector<HTMLElement>(".tg-card__media");
-    const img = frame?.querySelector<HTMLElement>("img");
-    if (!frame || !img) return;
-
-    tl.fromTo(
-      frame,
-      { clipPath: "inset(100% 0% 0% 0%)" },
-      { clipPath: "inset(0% 0% 0% 0%)", duration: media, ease: "power4.inOut" },
-      at
-    );
-    tl.fromTo(
-      img,
-      { scale: 1.45, yPercent: 8 },
-      { scale: 1, yPercent: 0, duration: media * 1.35, ease: "power3.out" },
-      at
-    );
-  };
-
-  // 1. la section (fond, titre, 1re carte) monte d'un seul bloc
+  // 1. La section monte d'un seul bloc
   tl.fromTo(layer, { yPercent: 100 }, { yPercent: 0, duration: enter, ease: "power3.out" }, 0);
-
-  // Le CSS cache la section (visibility: hidden) pour qu'elle ne couvre pas l'intro.
-  // On la rend visible ici, au tout début de la timeline : elle est alors hors écran
-  // (yPercent 100) et monte avec le scroll.
   tl.set(layer, { visibility: "visible" }, 0);
 
-  // Textes de la colonne de gauche + image et texte de la 1re carte
   addTextReveal(tl, layer.querySelector(".tg-left"), enter * 0.4, { duration: 1, amount: 0.9 });
-  if (cards[0]) {
-    revealImage(cards[0], enter * 0.35);
-    addTextReveal(tl, cards[0].querySelector(".tg-card__text"), enter * 0.55, {
-      duration: 0.9,
-      amount: 0.6,
-    });
-  }
 
-  // 2. chaque carte suivante : texte et image dans le même élément, donc ensemble
+  // État initial : item 0 visible, les autres masqués
+  items.forEach((item, i) => {
+    gsap.set(item, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 24 });
+  });
+
+  const setOrbAt = (p: number) => {
+    if (!orb) return;
+    const angle = START_ANGLE + (END_ANGLE - START_ANGLE) * p;
+    orb.setAttribute("cx", (CX + R * Math.cos(angle)).toFixed(2));
+    orb.setAttribute("cy", (CY + R * Math.sin(angle)).toFixed(2));
+  };
+  setOrbAt(0);
+
+  // 2. Au scroll : le cercle transparent glisse sur le périmètre et le chiffre + texte changent
   let t = enter + hold;
-  cards.slice(1).forEach((card, n) => {
-    tl.fromTo(card, { yPercent: 115 }, { yPercent: 0, duration: rise, ease: "power2.inOut" }, t);
+  const steps = Math.max(1, items.length - 1);
 
-    revealImage(card, t + rise * 0.3);
-    addTextReveal(tl, card.querySelector(".tg-card__text"), t + rise * 0.45, {
-      duration: 0.9,
-      amount: 0.5,
-    });
+  items.slice(1).forEach((item, idx) => {
+    const prev = items[idx];
+    const progressState = { p: idx / steps };
+    const nextP = (idx + 1) / steps;
 
-    // profondeur : la carte du dessous recule un peu pendant que la suivante la recouvre
-    const prev = cards[n].querySelector<HTMLElement>(".tg-card__media img");
-    if (prev && !calm) {
-      tl.fromTo(
-        prev,
-        { scale: 1 },
-        { scale: 1.08, duration: rise, ease: "none", immediateRender: false },
-        t
-      );
-    }
+    tl.to(
+      progressState,
+      {
+        p: nextP,
+        duration: rise,
+        ease: "power2.inOut",
+        onUpdate: () => setOrbAt(progressState.p),
+      },
+      t
+    );
+
+    tl.to(prev, { opacity: 0, y: -22, duration: rise * 0.45, ease: "power2.in" }, t);
+    tl.fromTo(
+      item,
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: rise * 0.55, ease: "power2.out" },
+      t + rise * 0.35
+    );
 
     t += rise + hold;
   });
 
-  // 3. la section repart vers le haut, puis on la recache (plus rien à dessiner)
+  // 3. Sortie vers le haut
   tl.to(layer, { yPercent: -100, duration: exit, ease: "power2.inOut" }, t);
   tl.set(layer, { visibility: "hidden" }, t + exit);
 

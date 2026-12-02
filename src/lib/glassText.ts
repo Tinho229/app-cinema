@@ -12,10 +12,10 @@ import type { Note } from "./showcaseContent";
 export const GLASS_TEXT_W = 1408;
 export const GLASS_TEXT_H = Math.round(GLASS_TEXT_W / CARD_ASPECT);
 
-const PAD = 72;
-const INK = "250, 248, 243";
-const MUTED = 0.86;
-const BODY_ALPHA = 0.97;
+const PAD = 64;
+const INK = "255, 255, 255";
+const MUTED = 0.95;
+const BODY_ALPHA = 1;
 
 type Fit = { size: number; lines: string[] };
 
@@ -113,23 +113,23 @@ export function drawGlassText(canvas: HTMLCanvasElement, note: Note) {
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   // ombre portée fine : sépare nettement les lettres sans bavure autour des traits
-  ctx.shadowColor = "rgba(0, 0, 0, 0.82)";
-  ctx.shadowBlur = 4;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
+  ctx.shadowBlur = 6;
   ctx.shadowOffsetY = 2;
 
-  const eyebrowSize = 44;
-  const footSize = 40;
+  const eyebrowSize = 56;
+  const footSize = 52;
   let y = PAD;
 
   // Surtitre
   ctx.font = `500 ${eyebrowSize}px ${bodyFamily}`;
   ctx.fillStyle = `rgba(${INK}, ${MUTED})`;
   ctx.fillText(sentenceCase(note.eyebrow), PAD, y + eyebrowSize * 0.85);
-  y += eyebrowSize * 0.85 + 26;
+  y += eyebrowSize * 0.85 + 24;
 
   // Titre : Frigg Café, jusqu'à 2 lignes, la taille s'adapte
-  const titleLineHeight = 1.08;
-  const title = fit(ctx, note.title, 400, display, maxW, 250, 2, titleLineHeight, 132, 78);
+  const titleLineHeight = 1.06;
+  const title = fit(ctx, note.title, 400, display, maxW, 250, 2, titleLineHeight, 132, 82);
   ctx.font = `400 ${title.size}px ${display}`;
   ctx.fillStyle = `rgb(${INK})`;
   title.lines.forEach((line, n) => {
@@ -139,10 +139,10 @@ export function drawGlassText(canvas: HTMLCanvasElement, note: Note) {
 
   // Filet
   ctx.shadowColor = "transparent";
-  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-  ctx.fillRect(PAD, y + 18, 92, 3);
-  y += 18 + 3 + 30;
-  ctx.shadowColor = "rgba(0, 0, 0, 0.82)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.fillRect(PAD, y + 16, 92, 3);
+  y += 16 + 3 + 26;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
 
   // Pied de carte, calé en bas
   const footY = H - PAD;
@@ -151,9 +151,9 @@ export function drawGlassText(canvas: HTMLCanvasElement, note: Note) {
   ctx.fillText(note.foot, PAD, footY);
 
   // Corps : prend la place restante entre le filet et le pied
-  const bodyBottom = footY - footSize - 30;
-  const bodyLineHeight = 1.26;
-  const body = fit(ctx, note.body, 400, bodyFamily, maxW, bodyBottom - y, 7, bodyLineHeight, 56, 36);
+  const bodyBottom = footY - footSize - 26;
+  const bodyLineHeight = 1.22;
+  const body = fit(ctx, note.body, 400, bodyFamily, maxW, bodyBottom - y, 7, bodyLineHeight, 62, 44);
   ctx.font = `400 ${body.size}px ${bodyFamily}`;
   ctx.fillStyle = `rgba(${INK}, ${BODY_ALPHA})`;
   body.lines.forEach((line, n) => {
