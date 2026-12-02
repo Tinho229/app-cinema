@@ -195,7 +195,7 @@ export function IntroHero() {
           floutée et assombrie) apparaît par-dessus en fondu : l'effet « luminosité
           baissée ». C'est un calque DOM sous le canvas WebGL : il n'a aucun effet
           sur les images. Réglages : HERO_DIM / HERO_BLUR dans lib/showcaseState.ts */}
-       <div className="hero-media absolute inset-0 overflow-hidden">
+       <div className="hero-media absolute inset-0 overflow-hidden will-change-transform">
         <img
           src="/images/hero.webp"
           alt="Fèmi — affiche du film"
@@ -203,7 +203,7 @@ export function IntroHero() {
           decoding="async"
         />
         <div
-          className="hero-soft pointer-events-none absolute inset-0 opacity-0"
+          className="hero-soft pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]"
           aria-hidden="true"
           style={{ backdropFilter: `blur(${HERO_BLUR}px)`, WebkitBackdropFilter: `blur(${HERO_BLUR}px)`, transform: "scale(1.08)" }}
         >
@@ -294,7 +294,7 @@ export function IntroHero() {
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-5 sm:px-8">
         <div
           ref={titleEndRef}
-          className="title-end relative mx-auto max-w-3xl px-4 py-6 text-center sm:px-10 sm:py-8"
+          className="title-end relative mx-auto max-w-3xl px-4 py-6 text-center opacity-0 sm:px-10 sm:py-8"
         >
           {/* Halo sombre progressif pour garantir la lisibilité sur le centre lumineux */}
           <div

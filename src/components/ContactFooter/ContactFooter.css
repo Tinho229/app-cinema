@@ -425,6 +425,7 @@
   .contact-footer {
     grid-template-columns: clamp(220px, min(25vw, calc((100dvh - 24px) * 726 / 1080)), 360px) minmax(0, 1fr);
     min-height: 100dvh;
+    height: 100dvh;
     gap: 12px;
     padding: 12px 16px;
   }
@@ -436,37 +437,57 @@
   }
 
   .cf-right {
-    min-height: calc(100dvh - 24px);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 48px;
-    gap: 12px;
+    min-height: 0;
+    height: calc(100dvh - 24px);
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) 44px;
+    gap: 10px;
   }
 
   .cf-opening,
   .cf-contact {
-    padding: 12px 16px;
+    padding: 10px 16px;
+  }
+
+  .cf-card__title {
+    font-size: clamp(17px, 1.5vw, 22px);
   }
 
   .cf-opening__list {
-    gap: 4px;
-    margin-top: 8px;
+    gap: 3px;
+    margin-top: 6px;
+  }
+
+  .cf-opening__row,
+  .cf-opening__day {
+    font-size: 13px;
   }
 
   .cf-opening__tickets {
-    margin-top: 8px;
+    margin-top: 6px;
+  }
+
+  .cf-opening__ticket-title {
+    margin-bottom: 3px;
   }
 
   .cf-opening__table td {
-    padding: 3px 2px;
+    padding: 2px 2px;
+    font-size: 13px;
   }
 
   .cf-opening__reservation {
-    margin-top: 8px;
-    padding-top: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+
+  .cf-opening__tagline {
+    margin-top: 3px;
+    font-size: 12px;
   }
 
   .cf-contact__list {
-    gap: 12px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 8px;
   }
 
   .cf-map {

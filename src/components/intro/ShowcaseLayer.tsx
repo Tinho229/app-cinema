@@ -95,7 +95,9 @@ export function ShowcaseLayer() {
     }
     const wipe = { p: 0 };
     const repaintWipe = () => {
-      if (footer) paintWipe(footer, wipe.p, el.clientWidth);
+      if (footer && wipe.p > 0 && wipe.p < 1) paintWipe(footer, wipe.p, el.clientWidth);
+      else if (footer && wipe.p >= 1) clearMask(footer);
+      else if (footer && wipe.p <= 0) clearMask(footer);
     };
 
     // cadre, légende et filtres suivent la disposition (px, calculés depuis largeur + hauteur)

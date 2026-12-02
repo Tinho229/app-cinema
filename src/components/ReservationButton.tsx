@@ -304,7 +304,7 @@ export default function ReservationButton() {
           }
         }}
         aria-label="Réserver via WhatsApp"
-        className={`fixed right-2 md:right-4 z-[85] items-center justify-center overflow-hidden rounded-full bg-[#e8d5a3] text-sm md:text-base font-semibold text-black shadow-lg transition-all duration-700 ease-in-out hover:scale-105 ${
+        className={`fixed right-2 md:right-4 z-[85] items-center justify-center overflow-hidden rounded-full bg-[#e8d5a3] text-sm md:text-base font-semibold text-black shadow-lg transition-[width,bottom,transform] duration-700 ease-in-out will-change-[width,bottom,transform] hover:scale-105 ${
           section.inFooter
             ? "bottom-2 md:bottom-2"
             : section.inShowcase
